@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,3 +21,26 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: node --test test/*.test.js
+
+  # The public page, https://cynkai.github.io/moreum/: only its own files, only after the tests, only while this repository is public.
+  play:
+    needs: test
+    if: github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
+      - uses: actions/checkout@v5
+      - run: mkdir -p _site/assets && cp -R index.html js css _site/ && cp assets/social.png _site/assets/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5

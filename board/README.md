@@ -7,7 +7,7 @@
 > On reunion, `pet_voice.py` asks an LLM for one sentence built only from what was observed. Kept as an archived record.
 
 TOYTHON 2026 (Physical AI 해커톤) 출품작. NUCODE NU40 DK + 홀 센서.
-해커톤 당일에 낸 버전은 git 태그 [`hackathon-submission`](https://github.com/cynkai/toython-2026/tree/hackathon-submission)으로 남겨 두었다(README는 그 뒤에 추가했다).
+해커톤 당일에 낸 버전은 git 태그 [`hackathon-submission`](https://github.com/cynkai/moreum/tree/hackathon-submission)으로 남겨 두었다(README는 그 뒤에 추가했다).
 
 다마고찌는 보통 주인이 보지 않는 동안 배가 고파지고 외로워진다. 이 기기는 그렇게 하지 않는다.
 자석이 떨어져 있는 동안 기기는 아무것도 관측하지 못하고, 관측하지 못한 구간에 대해서는 어떤 서술도 하지 않는다.

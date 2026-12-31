@@ -23,7 +23,7 @@
       sums: 'seen {seen} · no record {missing}', sumsAll: 'seen {seen}', now: 'now', seen: 'seen', missing: 'no record',
       foot: 'It knows when this tab is in front and when something moves in it. That stays in this browser, and it has no way to send it anywhere. Moreum (모름) is Korean for “not knowing”.',
       noStore: 'This browser does not let it keep anything. When you close the tab, it forgets.',
-      forget: 'Let it forget everything', sure: 'It will forget that it ever saw you. Go on?', lang: '한국어'
+      forget: 'Let it forget everything', sure: 'It will forget that it ever saw you. Go on?', lang: '한국어', code: 'Source code'
     },
     ko: {
       name: '모름이', line: '당신이 없는 동안의 일은 모르고, 모른다고 말하는 아이.',
@@ -33,7 +33,7 @@
       sums: '본 시간 {seen} · 기록 없음 {missing}', sumsAll: '본 시간 {seen}', now: '지금', seen: '봄', missing: '기록 없음',
       foot: '이 탭이 앞에 있는지, 그 안에서 뭔가 움직이는지만 압니다. 기록은 이 브라우저에만 남고, 어디로도 보낼 방법이 없습니다.',
       noStore: '이 브라우저에서는 아무것도 간직할 수 없습니다. 탭을 닫으면 잊습니다.',
-      forget: '모두 잊게 하기', sure: '당신을 본 적이 있다는 것까지 모두 잊습니다. 계속할까요?', lang: 'English'
+      forget: '모두 잊게 하기', sure: '당신을 본 적이 있다는 것까지 모두 잊습니다. 계속할까요?', lang: 'English', code: '소스 코드'
     }
   };
   function stored(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
@@ -87,7 +87,7 @@
   function page() {
     document.documentElement.lang = lang;
     $('name').textContent = t.name; $('line').textContent = t.line; $('dayTitle').textContent = t.day;
-    $('forget').textContent = t.forget; $('lang').textContent = t.lang; $('pet').setAttribute('aria-label', t.pet);
+    $('forget').textContent = t.forget; $('lang').textContent = t.lang; $('code').textContent = t.code; $('pet').setAttribute('aria-label', t.pet);
     var phone = window.matchMedia && window.matchMedia('(pointer: coarse)').matches, met = memory.seen.length > 1 || memory.older > 0;
     $('tip').textContent = phone ? t.tipPhone : t.tip; $('tip').hidden = met; $('ask').hidden = !met;
     $('foot').textContent = keeps ? t.foot : t.noStore;

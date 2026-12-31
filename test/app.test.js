@@ -113,7 +113,7 @@ test('without motion it speaks at once and does not begin with what it has to ta
 test('language: by the browser, by the address, and every element has its text', () => {
   assert.match(open({ lang: 'ko-KR' }).wait(5 * S).says(), /^안녕/); assert.match(open({ lang: 'fr' }).wait(5 * S).says(), /^Hello/);
   assert.match(open({ lang: 'fr', search: '?lang=ko' }).wait(5 * S).says(), /^안녕/);
-  const tab = open({ lang: 'ko' }); for (const id of ['name', 'line', 'tip', 'dayTitle', 'foot', 'forget', 'lang']) assert.ok(tab.elements[id].textContent, id);
+  const tab = open({ lang: 'ko' }); for (const id of ['name', 'line', 'tip', 'dayTitle', 'foot', 'forget', 'lang', 'code']) assert.ok(tab.elements[id].textContent, id);
 });
 
 test('it has no way to send anything', () => {
@@ -121,5 +121,7 @@ test('it has no way to send anything', () => {
   assert.doesNotMatch(code, /fetch|XMLHttp|WebSocket|EventSource|sendBeacon|importScripts|https?:|Notification/);
   const policy = /Content-Security-Policy" content="([^"]+)"/.exec(page)[1];
   assert.match(policy, /default-src 'none'/); assert.doesNotMatch(policy, /connect-src|https?:|\*|unsafe/);
-  assert.doesNotMatch(page, /(?:src|href)="(?:https?:)?\/\//);
+  // One address stands in the page, and it is a link that a person has to follow. The page loads nothing from elsewhere.
+  const addresses = [...page.matchAll(/<(\w+)\b[^>]*?\s(?:src|srcset|href|action)="((?:https?:)?\/\/[^"]+)"/g)].map(m => m[1] + ' ' + m[2]);
+  assert.deepEqual(addresses, ['a https://github.com/cynkai/moreum']);
 });
