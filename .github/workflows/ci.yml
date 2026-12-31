@@ -22,9 +22,19 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: node --test test/*.test.js
 
+  # Goes to another tab and comes back, in the Chrome of this machine.
+  tabs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node test/real-tabs.js
+
   # The public page, https://cynkai.github.io/moreum/: only its own files, only after the tests, only while this repository is public.
   play:
-    needs: test
+    needs: [test, tabs]
     if: github.ref == 'refs/heads/main' && !github.event.repository.private
     runs-on: ubuntu-latest
     permissions:
@@ -38,7 +48,7 @@ jobs:
       group: pages
     steps:
       - uses: actions/checkout@v5
-      - run: mkdir -p _site/assets && cp -R index.html js css _site/ && cp assets/social.png _site/assets/
+      - run: mkdir -p _site/assets && cp -R index.html demo.html demo.ko.html moreum.js js css _site/ && cp assets/social.png _site/assets/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
