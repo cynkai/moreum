@@ -113,7 +113,8 @@ test('without motion it speaks at once and does not begin with what it has to ta
 test('language: by the browser, by the address, and every element has its text', () => {
   assert.match(open({ lang: 'ko-KR' }).wait(5 * S).says(), /^안녕/); assert.match(open({ lang: 'fr' }).wait(5 * S).says(), /^Hello/);
   assert.match(open({ lang: 'fr', search: '?lang=ko' }).wait(5 * S).says(), /^안녕/);
-  const tab = open({ lang: 'ko' }); for (const id of ['name', 'line', 'tip', 'dayTitle', 'foot', 'forget', 'lang', 'code']) assert.ok(tab.elements[id].textContent, id);
+  assert.equal(open({ lang: 'en' }).elements.own.href, 'demo.html'); assert.equal(open({ lang: 'ko' }).elements.own.href, 'demo.ko.html');
+  const tab = open({ lang: 'ko' }); for (const id of ['name', 'line', 'tip', 'dayTitle', 'foot', 'forget', 'lang', 'code', 'own']) assert.ok(tab.elements[id].textContent, id);
 });
 
 test('it has no way to send anything', () => {
