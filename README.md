@@ -1,101 +1,52 @@
-# 모른다고 말하는 다마고찌
+# Moreum
 
-> **English:** A Tamagotchi that says "I don't know". TOYTHON 2026 (Physical AI hackathon) entry on a NUCODE NU40 DK board with a Hall sensor.
-> While the magnet (the owner) is away, the device observes nothing and claims nothing about that time; four "confidence" LEDs simply run out.
-> On reunion, `pet_voice.py` asks an LLM for one sentence built only from what was observed. Kept as an archived record.
+**A small pet that lives in a browser tab. While you are away it sees nothing, and it does not pretend otherwise.**
 
-TOYTHON 2026 (Physical AI 해커톤) 출품작. NUCODE NU40 DK + 홀 센서.
-해커톤 당일에 낸 버전은 git 태그 [`hackathon-submission`](../../tree/hackathon-submission)으로 남겨 두었다(README는 그 뒤에 추가했다).
+English · [한국어](README.ko.md)
 
-다마고찌는 보통 주인이 보지 않는 동안 배가 고파지고 외로워진다. 이 기기는 그렇게 하지 않는다.
-자석이 떨어져 있는 동안 기기는 아무것도 관측하지 못하고, 관측하지 못한 구간에 대해서는 어떤 서술도 하지 않는다.
+Other virtual pets tell you how lonely they were while you were gone. They were not. They were not running. This one says what it can stand by:
 
-남은 것은 확신의 눈금 4칸뿐이다. 시간이 지나면 눈금이 줄어들지만, 그건 무슨 일이 있었다는 뜻이 아니라 기록이 없다는 뜻이다.
+> 12 minutes without a record. I could guess, but then you could not believe the rest.
 
-## 동작
+## Try it
 
-| 상태 | 동작 |
+Open `index.html`, go to another tab for ten seconds, and come back.
+
+- While you are away its face up in the tab loses its colour. Four lights go out, after 5 seconds, 30 seconds, 3 minutes and 15 minutes. That is not sadness, it is how sure it still is that you are around.
+- When you come back it says how much is missing. Now and then it begins like other pets, "I missed y", stops, and takes it back.
+- Ask it something. "Did you miss me?" "I was not there to miss you." "Are you hungry?" "I have never seen myself eat. So I cannot say."
+- The bar at the bottom is today: filled where it saw you, blank where it did not. It never fills a blank, not even with "nothing happened".
+
+## What it knows, all of it
+
+| | how |
 |---|---|
-| 자석 밀착 | LED 4칸 전부 켜짐 (정지) |
-| 자석 이탈 | 5초마다 한 칸씩 꺼짐. 꺼지는 순간 짧게 깜빡여 시점을 알림 |
-| 20초 경과 | 전부 꺼짐 |
-| 재회 | 4칸이 3번 깜빡인 뒤 전부 켜짐으로 복귀 |
+| its tab comes into view or goes out of view | the browser says so, and it looks once a second |
+| something moves in the tab | pointer, keys, scrolling |
+| it did not run although the tab was in view | its own heartbeat stopped, as when a computer sleeps |
+| you petted it | a click |
 
-재회 시점에 공백 시간과 남아 있던 눈금을 시리얼로 출력한다.
+It does not know whether you are looking, what you do elsewhere, or who you are. What it knows stays in your browser. It has no way to send it: the page forbids itself every connection, and there is no code that would try.
 
-```
-12345,재회,떠나있던시간=23.4s,남은칸=0
-```
+## The rule
 
-## 구성
-
-- `pet_epistemic_v5.ino` — NU40 DK 펌웨어. 홀 센서 읽기, 디바운스, 눈금 카운트다운, LED 출력
-- `pet_voice.py` — 시리얼에서 재회 이벤트를 받아 LLM으로 한 문장을 생성
-
-## 문장 생성 규칙
-
-`pet_voice.py`의 시스템 프롬프트는 다음을 금지한다.
-
-1. 관측되지 않은 시간에 무슨 일이 있었는지 추측하거나 묘사하는 것
-   ("외로웠어", "기다렸어", "보고 싶었어" 등)
-2. 주어진 숫자 밖의 사실을 만들어내는 것
-3. 모르는 것을 안다고 말하는 것
-
-입력은 관측된 값 두 개뿐이다. 감지되지 않은 시간, 남아 있던 눈금.
-
-```
-좋은 예: "23초 비었네. 그동안은 기록이 없어. 지금은 확실히 곁에 있어."
-나쁜 예: "23초나 혼자 있었어. 정말 외로웠어!"
-```
-
-## 배선
-
-| 센서 | 보드 |
-|---|---|
-| GND | GND |
-| + | VMOD |
-| AO | P0.31 (A7) |
-
-보드에 납땜을 하지 않아 점퍼선이 진동에 쉽게 빠진다. 테스트 중에는 테이프로 고정했다.
-
-## 실행
+It may speak about what it saw, about now, and about the size of a gap. It never says what happened in a gap: not what you did, and not how it felt. [`test/words.test.js`](test/words.test.js) goes through every sentence it can say, in both languages, and fails on a claim it cannot make and on any number that is not in its record.
 
 ```bash
-# 펌웨어: 아두이노 IDE로 pet_epistemic_v5.ino 업로드
-
-pip install -r requirements.txt
-export OPENAI_API_KEY="sk-..."
-
-python pet_voice.py                    # 보드 연결, 실시간
-python pet_voice.py --demo 23.4        # 보드 없이 문장만 생성
-python pet_voice.py --port /dev/cu.usbmodem101
+node --test test/*.test.js     # nothing to install
 ```
 
-포트를 잡으려면 아두이노 IDE의 시리얼 모니터를 닫아야 한다.
+| file | |
+|---|---|
+| [`js/memory.js`](js/memory.js) | what it saw: a list of times, and the gaps between them |
+| [`js/words.js`](js/words.js) | everything it can say |
+| [`js/face.js`](js/face.js) | sixteen by sixteen squares, on the page and in the tab |
+| [`js/app.js`](js/app.js) | noticing that you come and go |
 
-## 현재 상태
+## Where it comes from
 
-- 펌웨어 단독 동작(센서 → 눈금 → LED) 확인
-- `pet_voice.py`의 실시간 연동은 해커톤 현장에서 검증하지 못했다
-- 주요 상수(`TH_KNOWN`, `STEP_MS`)는 현장에서 임의로 잡은 값이며 튜닝하지 않았다
-- 시연·발표까지 가지 못했다
-- 2026-10-04, 보드 없이 `--demo` 모드로 문장 생성을 검증했다(gpt-4o-mini, 공백 3.2·7.5·12·23.4·61초 × 3회 = 15문장).
-  - 규칙은 15/15 지켰다. 금지 표현("외로", "기다렸", "보고 싶" 등) 0회, 입력에 없는 숫자 0회, 40자 초과 0회.
-  - 하지만 15문장 중 14문장이 시스템 프롬프트의 좋은 예를 숫자만 바꿔 그대로 썼다
-    (예: "61초 비었네. 그동안은 기록이 없어. 지금은 확실히 곁에 있어."). 지금 형태에서는 LLM이 고정 문장 템플릿과 거의 다르지 않다.
-- 펌웨어는 보드가 없어 다시 검증하지 못했다.
+In August 2026 it was a circuit board with a magnetic sensor and four lights, made for TOYTHON 2026, a hackathon on physical AI. The owner was a magnet. That version is in [`board/`](board) (Korean).
 
-## 튜닝
-
-| 상수 | 기본값 | 의미 |
-|---|---|---|
-| `TH_KNOWN` | 60 | 밀착으로 인정할 기준선 대비 변화량 |
-| `HOLD_MS` | 250 | 채터링 방지 유지 시간 |
-| `STEP_MS` | 5000 | 눈금 한 칸이 줄어드는 간격 |
-| `BARS` | 4 | 전체 눈금 수 |
-
-부팅 시 64회 샘플링으로 기준선을 잡는다. 자석을 떼어 놓은 상태에서 전원을 넣어야 한다.
-
-## 라이선스
+Moreum (모름) is Korean for "not knowing".
 
 [MIT](LICENSE)

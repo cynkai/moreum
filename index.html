@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- It cannot send anything: no connection is allowed, not even to its own address. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A small pet that lives in a browser tab. While you are away it sees nothing, and it does not pretend otherwise.">
+  <title>Moreum</title>
+  <link rel="icon" id="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+  <main>
+    <header>
+      <h1 id="name">Moreum</h1>
+      <p id="line"></p>
+    </header>
+
+    <div class="bubble"><p id="says" aria-hidden="true"></p></div>
+    <p id="heard" class="unseen" aria-live="polite"></p>
+
+    <button class="room" id="pet" type="button"><canvas id="face" width="256" height="256"></canvas></button>
+    <div class="lights" id="lights" role="img"><i></i><i></i><i></i><i></i></div>
+
+    <p class="tip" id="tip" hidden></p>
+    <div class="ask" id="ask" hidden></div>
+
+    <section class="day" aria-labelledby="dayTitle">
+      <h2 id="dayTitle"></h2>
+      <div class="strip" id="strip"></div>
+      <p class="ends"><span id="dayStart"></span><span id="daySums"></span><span id="dayNow"></span></p>
+    </section>
+
+    <footer>
+      <p id="foot"></p>
+      <p><button type="button" id="forget"></button> · <button type="button" id="lang"></button></p>
+    </footer>
+  </main>
+  <script src="js/memory.js?v=1"></script>
+  <script src="js/words.js?v=1"></script>
+  <script src="js/face.js?v=1"></script>
+  <script src="js/app.js?v=1"></script>
+</body>
+</html>
