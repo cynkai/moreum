@@ -63,7 +63,8 @@
     if (state.eyes === 'glad') CHEEKS.forEach(function (p) { put(p[0], p[1], CHEEK); });
     var moves = state.eyes === 'open' || state.eyes === 'blink';
     EYES[state.eyes].forEach(function (p) { put(p[0] + (moves ? look[0] : 0), p[1] + (moves ? look[1] : 0), INK); });
-    MOUTH[state.mouth || 'line'].forEach(function (p) { put(p[0], p[1], INK); });
+    // The mouth goes up and down with the eyes, or they would run into each other.
+    MOUTH[state.mouth || 'line'].forEach(function (p) { put(p[0], p[1] + (moves ? look[1] : 0), INK); });
   }
 
   /** What it looks like when nobody can be seen: the eyes close with the last light. */
